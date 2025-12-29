@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Chat UI with Reactions</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  background: #e5e7eb;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.app {
+  width: 380px;
+  height: 680px;
+  background: white;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+/* Header */
+.header {
+  background: #2563eb;
+  color: white;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-left {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.header img {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+
+.status {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.clear-btn {
+  background: white;
+  color: #2563eb;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* Messages */
+.messages {
+  flex: 1;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  background: #f8fafc;
+}
+
+.date {
+  text-align: center;
+  font-size: 12px;
+  color: #6b7280;
+  margin: 10px 0;
+}
+
+.message {
+  max-width: 75%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.message:hover .delete-btn {
+  display: block;
+}
+
+.sent {
+  background: #2563eb;
+  color: white;
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  flex-direction: row-reverse;
+}
+
+.received {
+  background: #e5e7eb;
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+}
+
+.time {
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.msg-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+}
+
+.delete-btn {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: red;
+  color: white;
+  font-size: 10px;
+  border-radius: 50%;
+  width: 16px;
+  height: 16px;
+  display: none;
+  cursor: pointer;
+  text-align: center;
+  line-height: 16px;
+}
+
+/* Reactions */
+.reactions {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.reactions span {
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.typing {
+  display: flex;
+  gap: 5px;
+  background: #e5e7eb;
+  width: 60px;
+  padding: 8px;
+  border-radius: 12px;
+  align-self: flex-start;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  background: #6b7280;
+  border-radius: 50%;
+  animation: blink 1.4s infinite;
+}
+
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+
+@keyframes blink {
+  0%{opacity:.2}
+  20%{opacity:1}
+  100%{opacity:.2}
+}
+
+/* Footer */
+.footer {
+  padding: 10px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.counter {
+  font-size: 12px;
+  text-align: center;
+  color: #6b7280;
+  margin-bottom: 6px;
+}
+
+.input-box {
+  display: flex;
+}
+
+.input-box input {
+  flex: 1;
+  padding: 10px;
+  border-radius: 20px;
+  border: 1px solid #d1d5db;
+}
+
+.input-box button {
+  margin-left: 8px;
+  padding: 10px 18px;
+  border-radius: 20px;
+  border: none;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <img src="https://i.pravatar.cc/150?img=12">
+      <div>
+        <strong>Alex</strong><br>
+        <span class="status" id="status">online</span>
+      </div>
+    </div>
+    <button class="clear-btn" onclick="clearChat()">Clear</button>
+  </div>
+
+  <!-- Messages -->
+  <div class="messages" id="messages">
+    <div class="date">Today</div>
+    <div class="message received">
+      <img class="msg-avatar" src="https://i.pravatar.cc/150?img=12">
+      Hi there 👋
+      <div class="time">10:00 AM</div>
+      <div class="delete-btn" onclick="deleteMsg(this)">×</div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="counter" id="counter">Messages: 1</div>
+    <div class="input-box">
+      <input type="text" id="input" placeholder="Type a message...">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const messages = document.getElementById("messages");
+const input = document.getElementById("input");
+const statusText = document.getElementById("status");
+const counter = document.getElementById("counter");
+
+let messageCount = 1;
+
+// Auto replies based on keywords
+const replies = [
+  { keyword: "hi", response: "Hello! 😄" },
+  { keyword: "how", response: "I'm good, thanks! How about you?" },
+  { keyword: "bye", response: "Goodbye! 👋" },
+  { keyword: "", response: "Okay 👍" }
+];
+
+function updateCounter() {
+  counter.textContent = "Messages: " + messageCount;
+}
+
+function sendMessage() {
+  if (input.value.trim() === "") return;
+
+  // User message
+  const userMsg = document.createElement("div");
+  userMsg.className = "message sent";
+  userMsg.innerHTML = `
+    ${input.value}
+    <div class="time">Now ✓</div>
+    <div class="delete-btn" onclick="deleteMsg(this)">×</div>
+    <div class="reactions">
+      <span onclick="reactMsg(this,'👍')">👍</span>
+      <span onclick="reactMsg(this,'❤️')">❤️</span>
+    </div>`;
+  messages.appendChild(userMsg);
+  messageCount++;
+  updateCounter();
+
+  input.value = "";
+  messages.scrollTop = messages.scrollHeight;
+
+  showTyping();
+}
+
+// Enter key support
+input.addEventListener("keydown", function(e){
+  if(e.key === "Enter") sendMessage();
+});
+
+function showTyping() {
+  input.disabled = true;
+  statusText.textContent = "typing...";
+
+  const typing = document.createElement("div");
+  typing.className = "typing";
+  typing.innerHTML = "<div class='dot'></div><div class='dot'></div><div class='dot'></div>";
+  messages.appendChild(typing);
+  messages.scrollTop = messages.scrollHeight;
+
+  setTimeout(() => {
+    typing.remove();
+    autoReply();
+  }, 1800);
+}
+
+function autoReply() {
+  let text = "";
+  const lastMsg = document.querySelector(".message.sent:last-child");
+  if(lastMsg){
+    const userText = lastMsg.textContent.toLowerCase();
+    const matched = replies.find(r => userText.includes(r.keyword));
+    text = matched ? matched.response : "Got it! 👍";
+  }
+
+  const reply = document.createElement("div");
+  reply.className = "message received";
+  reply.innerHTML = `
+    <img class="msg-avatar" src="https://i.pravatar.cc/150?img=13">
+    ${text}
+    <div class="time">Now</div>
+    <div class="delete-btn" onclick="deleteMsg(this)">×</div>
+    <div class="reactions">
+      <span onclick="reactMsg(this,'👍')">👍</span>
+      <span onclick="reactMsg(this,'❤️')">❤️</span>
+    </div>`;
+  messages.appendChild(reply);
+
+  messageCount++;
+  updateCounter();
+  statusText.textContent = "online";
+  input.disabled = false;
+  input.focus();
+  messages.scrollTop = messages.scrollHeight;
+}
+
+// Delete message
+function deleteMsg(el){
+  el.parentElement.remove();
+  messageCount--;
+  updateCounter();
+}
+
+// React to message
+function reactMsg(el, emoji){
+  const span = document.createElement("span");
+  span.textContent = emoji;
+  el.parentElement.appendChild(span);
+}
+
+// Clear chat
+function clearChat(){
+  messages.innerHTML = '<div class="date">Today</div>';
+  messageCount = 0;
+  updateCounter();
+}
+</script>
+
+</body>
+</html>
